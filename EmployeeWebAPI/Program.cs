@@ -1,4 +1,7 @@
+using Microsoft.AspNetCore.Authentication;
+
 using EmployeeWebAPI.Services;
+using EmployeeWebAPI.Auth;
 
 namespace EmployeeWebAPI
 {
@@ -14,6 +17,13 @@ namespace EmployeeWebAPI
             //Register Dependency Injection: "Whenever someone asks for IEmployeeService, give them EmployeeService"
             builder.Services.AddScoped<IEmployeeService, EmployeeService>();
 
+
+            //---------Phase5.2: Register our API Key AuthN handler----------------------
+            builder.Services.AddAuthentication("ApiKeyScheme")
+                .AddScheme<AuthenticationSchemeOptions, SimpleApiKeyHandler>("ApiKeyScheme", null);
+
+            builder.Services.AddAuthorization();
+            //-------------------------------------------------------------------------
 
 
             builder.Services.AddControllers();
@@ -32,7 +42,8 @@ namespace EmployeeWebAPI
 
             app.UseHttpsRedirection();
 
-            app.UseAuthorization();
+            app.UseAuthentication(); // 1. AuthN FIRST ("Who are you?")
+            app.UseAuthorization();  // 2. AuthR SECOND ("Are you allowed?")
 
 
             app.MapControllers();

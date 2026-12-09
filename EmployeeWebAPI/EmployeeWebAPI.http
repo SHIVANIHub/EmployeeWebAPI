@@ -44,6 +44,7 @@ Content-Type: application/json
 
 200000
 
+###-----------------------------------------
 ### 8. Custom Action Filter Test: Phase4.2.3: GetById() with negative ID (Should return 400 Bad Request)
 ### GET https://localhost:5074/api/employees/-28 ➔ Your custom filter immediately short-circuits and returns 400 Bad Request ("Employee ID must be greater than 0. You sent: -28"), without ever hitting GetById() or EmployeeService!
 GET http://localhost:5074/api/employees/-28
@@ -56,3 +57,18 @@ GET http://localhost:5074/api/employees/101
 
 ### 8.3. Custom Action Filter Test: Phase4.2.3: GetById() with string as ID (Should return 404 Not Found)
 GET http://localhost:5074/api/employees/snygfwu^$@*(
+###--------------------------------------------
+
+
+### Phase5: Auth    
+###(All the above tests will fail with 401 Unauthorized since i have put [Authorize] on the top of the Controller class, but have not written [Authorize(Roles)] attributes for rest of the operations other than AuthR_Delete() method)
+### 9.1: No X-Api-Key header ----> Watch 401 Unauthorized!
+GET http://localhost:5074/api/employees
+
+### 9.2: Valid "User" key trying to Delete ----> Watch 403 Forbidden!
+DELETE http://localhost:5074/api/employees/101
+X-Api-Key: user-secret-456
+
+### 9.3: Valid "Admin" key trying to Delete ----> Succeeds! Watch 204 No Content!
+DELETE http://localhost:5074/api/employees/101
+X-Api-Key: admin-secret-123

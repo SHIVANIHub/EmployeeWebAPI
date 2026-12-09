@@ -1,0 +1,45 @@
+@EmployeeWebAPI_HostAddress = http://localhost:5074
+
+###GET {{EmployeeWebAPI_HostAddress}}/weatherforecast/
+###Accept: application/json
+
+###
+
+### 1. Get all employees (Should return Rolex and SHIVANI with 200 OK)
+GET http://localhost:5074/api/employees
+
+### 2. GetById(int id)
+GET http://localhost:5074/api/employees/101
+
+### 3. Add a new employee (Should return 201 Created + Location header)
+POST http://localhost:5074/api/employees
+Content-Type: application/json
+
+{
+  "name": "Rio",
+  "department": "Design",
+  "salary": 105000
+}
+
+### 4. Get list of employees of one department
+GET http://localhost:5074/api/employees/search?department=Software
+
+### 5. Delete an employee entry by ID
+DELETE http://localhost:5074/api/employees/104
+
+### 6. PUT (Full Replace — replaces Name, Department, AND Salary for 101)
+PUT http://localhost:5074/api/employees/101
+Content-Type: application/json
+
+{
+  "id": 101,
+  "name": "ROLEX Sir",
+  "department": "CEO",
+  "salary": 305000
+}
+
+### 7. PATCH (Partial Update — updates ONLY Salary for 103, keeps Rajesh & Design intact)
+PATCH http://localhost:5074/api/employees/103/salary
+Content-Type: application/json
+
+200000

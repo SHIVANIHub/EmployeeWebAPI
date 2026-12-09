@@ -1,8 +1,10 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Http;
+
+using Microsoft.AspNetCore.Authorization;
+
 using EmployeeWebAPI.Services;
 using EmployeeWebAPI.Models;
-
 using EmployeeWebAPI.Filters;
 
 //Step3: Create Controller (The API Endpoints)
@@ -10,6 +12,9 @@ namespace EmployeeWebAPI.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]             // Base URL: /api/employees
+            //-----------Phase5.3 Authorization---------------------
+    [Authorize]                             // <-- Requires ANY valid X-Api-Key (Admin or User)
+            //----------------------------
     public class EmployeesController : ControllerBase
     {
         private readonly IEmployeeService _service;
@@ -96,6 +101,7 @@ namespace EmployeeWebAPI.Controllers
         */
 
 
+        /*  Commenting for the sake of AuthR_Delete() test
         // 5. DeleteEmployee()
         // Delete Endpoint(DELETE /api/employees/101)
         [HttpDelete("{id:int}")]                                                   // ◄── 1. ROUTING
@@ -158,5 +164,19 @@ namespace EmployeeWebAPI.Controllers
          * (Note: In enterprise apps, developers also use the Microsoft.AspNetCore.JsonPatch NuGet package with JsonPatchDocument<T> to send JSON Patch operations like [{"op": "update", "path": "/salary", "value": 150000}]
          */
 
+
+
+        /*-------------------Phase5.3: AuthR-------------------------
+         * Add [Authorize] to Controllers/EmployeesController.cs
+         *      Open Controllers/EmployeesController.cs, add using Microsoft.AspNetCore.Authorization; at the top, and place [Authorize] on top of the class and [Authorize(Roles = "Admin")] on AuthR_Delete()             
+         */
+        [HttpDelete("{id:int}")]
+        [Authorize(Roles = "Admin")]
+        public IActionResult AuthR_Delete([FromRoute] int id)
+        {
+            bool deleted = _service.DeleteEmployee(id);
+            return deleted ? NoContent() : NotFound();
+        }
+        //----------------------------------------------------------
     }
 }

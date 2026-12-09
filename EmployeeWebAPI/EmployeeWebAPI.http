@@ -1,4 +1,4 @@
-@EmployeeWebAPI_HostAddress = http://localhost:5074
+﻿@EmployeeWebAPI_HostAddress = http://localhost:5074
 
 ###GET {{EmployeeWebAPI_HostAddress}}/weatherforecast/
 ###Accept: application/json
@@ -27,7 +27,7 @@ GET http://localhost:5074/api/employees/search?department=Software
 ### 5. Delete an employee entry by ID
 DELETE http://localhost:5074/api/employees/104
 
-### 6. PUT (Full Replace � replaces Name, Department, AND Salary for 101)
+### 6. PUT (Full Replace — replaces Name, Department, AND Salary for 101)
 PUT http://localhost:5074/api/employees/101
 Content-Type: application/json
 
@@ -38,8 +38,21 @@ Content-Type: application/json
   "salary": 305000
 }
 
-### 7. PATCH (Partial Update � updates ONLY Salary for 103, keeps Rajesh & Design intact)
+### 7. PATCH (Partial Update — updates ONLY Salary for 103, keeps Rio & Design intact)
 PATCH http://localhost:5074/api/employees/103/salary
 Content-Type: application/json
 
 200000
+
+### 8. Custom Action Filter Test: Phase4.2.3: GetById() with negative ID (Should return 400 Bad Request)
+### GET https://localhost:5074/api/employees/-28 ➔ Your custom filter immediately short-circuits and returns 400 Bad Request ("Employee ID must be greater than 0. You sent: -28"), without ever hitting GetById() or EmployeeService!
+GET http://localhost:5074/api/employees/-28
+
+### 8.1. Custom Action Filter Test: Phase4.2.3: GetById() with zero ID (Should return 400 Bad Request)
+GET http://localhost:5074/api/employees/0
+
+### 8.2. Custom Action Filter Test: Phase4.2.3: GetById() with positive ID (Should return 200 OK)
+GET http://localhost:5074/api/employees/101
+
+### 8.3. Custom Action Filter Test: Phase4.2.3: GetById() with string as ID (Should return 404 Not Found)
+GET http://localhost:5074/api/employees/snygfwu^$@*(

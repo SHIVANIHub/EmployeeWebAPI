@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Http;
 using EmployeeWebAPI.Services;
 using EmployeeWebAPI.Models;
 
+using EmployeeWebAPI.Filters;
+
 //Step3: Create Controller (The API Endpoints)
 namespace EmployeeWebAPI.Controllers
 {
@@ -23,6 +25,9 @@ namespace EmployeeWebAPI.Controllers
         // 1. GetAll()
         // GET /api/employees
         [HttpGet]
+                //--------------------------Phase4.1: Add Built-in Action Filter for Caching------------------
+        [ResponseCache(Duration = 60)] // Cache the response for 60 seconds    
+                //------------------------------------------------------------------------------------------
         public ActionResult<List<Employee>> GetAll()
         {
             return Ok(_service.GetAll());
@@ -32,6 +37,9 @@ namespace EmployeeWebAPI.Controllers
         // 2. GetById()
         // GET /api/employees/1
         [HttpGet("{id:int}")]
+                //--------------------------Phase4.2.2: Add using EmployeeWebAPI.Filters; at the top of EmployeesController.cs, and attach [ValidatePositiveId] custom Action Filter to GetById(id). If needed you can add the same filter for DeleteById(id) and PutReplace(id, ....)--------------------------
+        [ValidatePositiveId]
+                //----------------------------------------------------------------------------------------------
         public ActionResult<Employee> GetById(int id)
         {
             var emp = _service.GetById(id);

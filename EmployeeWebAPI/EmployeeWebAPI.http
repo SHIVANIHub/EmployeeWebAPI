@@ -60,7 +60,7 @@ GET http://localhost:5074/api/employees/snygfwu^$@*(
 ###--------------------------------------------
 
 
-### Phase5: Auth    
+### Phase5: X-Api-Key Auth    
 ###(All the above tests will fail with 401 Unauthorized since i have put [Authorize] on the top of the Controller class, but have not written [Authorize(Roles)] attributes for rest of the operations other than AuthR_Delete() method)
 ### 9.1: No X-Api-Key header ----> Watch 401 Unauthorized!
 GET http://localhost:5074/api/employees
@@ -72,3 +72,77 @@ X-Api-Key: user-secret-456
 ### 9.3: Valid "Admin" key trying to Delete ----> Succeeds! Watch 204 No Content!
 DELETE http://localhost:5074/api/employees/101
 X-Api-Key: admin-secret-123
+
+
+### Phase6: JWT Auth
+###--------------------------
+### 10.1.1: Login with valid credentials (shivani/admin123) ----> Watch 200 OK + JWT token in response body!
+POST http://localhost:5074/api/jwtauth/login
+Content-Type: application/json
+
+{
+  "username": "shivani", 
+  "password": "admin123"
+}
+
+### 10.1.2: Copy the "token" string from 10.1's response and paste it below!
+GET http://localhost:5074/api/employees
+### Authorization: Bearer PASTE_YOUR_LONG_JWT_TOKEN_HERE
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoic2hpdmFuaSIsImh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd3MvMjAwOC8wNi9pZGVudGl0eS9jbGFpbXMvcm9sZSI6IkFkbWluIiwiZXhwIjoxNzk2OTk4MzYwLCJpc3MiOiJFbXBsb3llZVdlYkFQSSIsImF1ZCI6IkVtcGxveWVlRnJvbnRlbmQifQ.infNx6E2m8NqOQOrgJziNuLJZfXCABMfTNHrJKmVlko
+###1. Request hits http://localhost:5074 with the Authorization: Bearer <token> header.
+###2. Program.cs runs app.UseHttpsRedirection() and redirects the client to https://localhost:7071/api/employees.
+###3. By HTTP security rules, whenever a client follows a cross-scheme redirect (http ➔ https), it drops the Authorization header, so https://localhost:7071 receives the request with no token and returns 401 Unauthorized!
+### Hence using https
+GET https://localhost:7071/api/employees
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoic2hpdmFuaSIsImh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd3MvMjAwOC8wNi9pZGVudGl0eS9jbGFpbXMvcm9sZSI6IkFkbWluIiwiZXhwIjoxNzk2OTk4MzYwLCJpc3MiOiJFbXBsb3llZVdlYkFQSSIsImF1ZCI6IkVtcGxveWVlRnJvbnRlbmQifQ.infNx6E2m8NqOQOrgJziNuLJZfXCABMfTNHrJKmVlko
+
+
+### 10.1.3: Delete an employee entry by ID with JWT AuthR (Should return 204 No Content)
+DELETE https://localhost:7071/api/employees/101
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoic2hpdmFuaSIsImh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd3MvMjAwOC8wNi9pZGVudGl0eS9jbGFpbXMvcm9sZSI6IkFkbWluIiwiZXhwIjoxNzk2OTk4MzYwLCJpc3MiOiJFbXBsb3llZVdlYkFQSSIsImF1ZCI6IkVtcGxveWVlRnJvbnRlbmQifQ.infNx6E2m8NqOQOrgJziNuLJZfXCABMfTNHrJKmVlko
+### Run the above DELETE request after 10.1.2 to see that it succeeds with 204 No Content, since the JWT token has "Admin" role claim and the [Authorize(Roles = "Admin")] attribute on the Delete() action method allows it.
+### Run 10.1.2 to see that it deleted 101 employee entry, and again running it will return 404 Not Found.
+###-------------------------
+
+### 10.2: Login with invalid credentials (shivani/wrongpassword) ----> Watch 401 Unauthorized!
+POST http://localhost:5074/api/jwtauth/login
+Content-Type: application/json
+
+{
+  "username": "shivani", 
+  "password": "wrongpassword"
+}
+
+### 10.3: Send invalid JSON format for 415 Unsupported Media Type (without Content-Type: application/json header) ----> Watch 415 Unsupported Media Type!
+POST http://localhost:5074/api/jwtauth/login
+{
+  "username": "shivani", 
+  "password": "admin123"
+}
+
+### 10.4: Send invalid JSON format for 400 Bad Request (with square brackets [...]) ----> Watch 400 Bad Request!
+POST http://localhost:5074/api/jwtauth/login
+Content-Type: application/json
+[
+  "username": "shivani", 
+  "password": "admin123"
+]
+
+###-------------------------
+### 10.6.1: Login with valid credentials (rolex/user123) ----> Watch 200 OK + JWT token in response body!
+POST http://localhost:5074/api/jwtauth/login
+Content-Type: application/json
+
+{
+  "username": "rolex", 
+  "password": "user123"
+}
+
+### 10.6.2: Copy the "token" string from 10.6.1's response and paste it below to test GET /api/employees with a JWT token that has "User" role claim (not "Admin"). You will see that it succeeds with 200 OK, since the [Authorize(Roles = "Admin")] attribute is on the Delete() action method but not on GetAll(), so it does not apply to GET /api/employees.
+GET https://localhost:7071/api/employees
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoicm9sZXgiLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJVc2VyIiwiZXhwIjoxNzk3MDAwMTUzLCJpc3MiOiJFbXBsb3llZVdlYkFQSSIsImF1ZCI6IkVtcGxveWVlRnJvbnRlbmQifQ.C4Tu7KZw1D7kXvSdt7bjBh5R5Ygc_QVEdNla-cwOdAE
+
+### Now run the DELETE request with a JWT token that has "User" role claim and you will see that it fails with 403 Forbidden, since the [Authorize(Roles = "Admin")] attribute on the Delete() action method does not allow it.
+DELETE https://localhost:7071/api/employees/101
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoicm9sZXgiLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJVc2VyIiwiZXhwIjoxNzk3MDAwMTUzLCJpc3MiOiJFbXBsb3llZVdlYkFQSSIsImF1ZCI6IkVtcGxveWVlRnJvbnRlbmQifQ.C4Tu7KZw1D7kXvSdt7bjBh5R5Ygc_QVEdNla-cwOdAE
+###--------------------------

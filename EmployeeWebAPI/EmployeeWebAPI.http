@@ -147,3 +147,111 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hc
 DELETE https://localhost:7071/api/employees/101
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoicm9sZXgiLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJVc2VyIiwiZXhwIjoxNzk3MDAwMTUzLCJpc3MiOiJFbXBsb3llZVdlYkFQSSIsImF1ZCI6IkVtcGxveWVlRnJvbnRlbmQifQ.C4Tu7KZw1D7kXvSdt7bjBh5R5Ygc_QVEdNla-cwOdAE
 ###--------------------------
+
+
+
+
+
+
+#####-------------------Phase7: DTOs------------------------
+
+
+@host = https://localhost:7071
+
+### 1. Login as Admin (auto-saves token into @adminLogin)
+# @name adminLogin
+POST {{host}}/api/jwtauth/login
+Content-Type: application/json
+
+{
+  "username": "shivani",
+  "password": "admin123"
+}
+
+### 2. Login as regular User (auto-saves token into @userLogin)
+# @name userLogin
+POST {{host}}/api/jwtauth/login
+Content-Type: application/json
+
+{
+  "username": "rolex",
+  "password": "user123"
+}
+
+### 3. AuthN check: No token -> Expect 401 Unauthorized
+GET {{host}}/api/dto
+
+### 4. Output DTO check: Valid token -> Expect 200 OK (no "salary" field in JSON)
+GET {{host}}/api/dto
+Authorization: Bearer {{userLogin.response.body.$.token}}
+### Visual Studio's .http file runner fills {{userLogin.response.body.token}} in automatically, as soon as you click 'Send request' on request #2, it stores that response in memory under the name userLogin because of the # @name userLogin comment right above it.
+### Why 'response.body' placeholder: Pick the JWT token from the response body sent by the server
+### Why $. is required: The parser allows * (entire body), a header name, XPath, or a JSONPath expression. And in JSONPath, $ stands for the root { .... } JSON object, so $.token reads its top-level "token" field as documented in Use .http files in Visual Studio.
+
+
+
+### 5. Action filter check: id <= 0 -> Expect 400 Bad Request
+GET {{host}}/api/dto/-5
+Authorization: Bearer {{userLogin.response.body.$.token}}
+
+### 6. Over-posting check: Inputted extra "id": 999 -> Expect 201 Created with sequential id (103), not 999, and no "salary" in response
+POST {{host}}/api/dto
+Authorization: Bearer {{userLogin.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "id": 999,
+  "name": "Sunny",
+  "department": "QA",
+  "salary": 85000
+}
+
+### 7. POST with Data Annotation validation checks -> Expect 400 Bad Request with ValidationProblemDetails "errors" (Name must be min Length of 2 to 60; Department is required; Salary must be between the range 10K to 1Cr)
+POST {{host}}/api/dto
+Authorization: Bearer {{userLogin.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "name": "A",
+  "department": "",
+  "salary": 50
+}
+
+### 8. PUT with ReplaceEmployeeDto -> Expect 204 No Content
+PUT {{host}}/api/dto/101
+Authorization: Bearer {{userLogin.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "name": "Rolex Updated",
+  "department": "Operations",
+  "salary": 95000
+}
+
+### 9. GET the replaced PUT data
+GET {{host}}/api/dto
+Authorization: Bearer {{userLogin.response.body.$.token}}
+
+
+### 10. PATCH with PatchSalaryDto -> Expect 204 No Content   (when you run GET (testcase#9) you will still not see Salary field since it is sensitive, it is ommitted by EmployeeResponseDto (which shows only ID, Name, Department))
+PATCH {{host}}/api/dto/102/salary
+Authorization: Bearer {{userLogin.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "salary": 140000
+}
+
+### 11. AuthR check: User token on DELETE -> Expect 403 Forbidden  (To verify: run GET (testcase#9))
+DELETE {{host}}/api/dto/101
+Authorization: Bearer {{userLogin.response.body.$.token}}
+
+### 12. AuthR check: Admin token on DELETE -> Expect 204 No Content  (To verify: run GET (testcase#9))
+DELETE {{host}}/api/dto/101
+Authorization: Bearer {{adminLogin.response.body.$.token}}
+
+######## Without DTO, testing GET should list all the employees along with sensitive Salary field -> Expect 200 OK
+GET https://localhost:7071/api/employees
+Authorization: Bearer {{adminLogin.response.body.$.token}}
+
+###-----------------End of Phase7: DTOs------------------------

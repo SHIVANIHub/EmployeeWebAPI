@@ -88,6 +88,7 @@ Content-Type: application/json
 ### 10.1.2: Copy the "token" string from 10.1's response and paste it below!
 GET http://localhost:5074/api/employees
 ### Authorization: Bearer PASTE_YOUR_LONG_JWT_TOKEN_HERE
+###         <token> is in the format of (header.payload.signature)              
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoic2hpdmFuaSIsImh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd3MvMjAwOC8wNi9pZGVudGl0eS9jbGFpbXMvcm9sZSI6IkFkbWluIiwiZXhwIjoxNzk2OTk4MzYwLCJpc3MiOiJFbXBsb3llZVdlYkFQSSIsImF1ZCI6IkVtcGxveWVlRnJvbnRlbmQifQ.infNx6E2m8NqOQOrgJziNuLJZfXCABMfTNHrJKmVlko
 ###1. Request hits http://localhost:5074 with the Authorization: Bearer <token> header.
 ###2. Program.cs runs app.UseHttpsRedirection() and redirects the client to https://localhost:7071/api/employees.

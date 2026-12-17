@@ -19,6 +19,10 @@ namespace EmployeeWebAPI
             //Register Dependency Injection: "Whenever someone asks for IEmployeeService, give them EmployeeService"
             builder.Services.AddScoped<IEmployeeService, EmployeeService>();
 
+            //---------------------Phase8: Async Programming-----------------------
+            builder.Services.AddScoped<IEmployeeServiceAsync, EmployeeServiceAsync>();
+            //---------------------------------------------------------------------
+
 
             /*  ---- OLD API KEY AUTH (Kept for reference, disabled during Phase6!) ----
             //---------Phase5.2: Register our API Key AuthN handler----------------------

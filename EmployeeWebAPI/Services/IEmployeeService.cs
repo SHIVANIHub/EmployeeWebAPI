@@ -22,7 +22,7 @@ namespace EmployeeWebAPI.Services
 
         //Phase3: PUT & PATCH
         //PUT replaces an entire employee record (requiring every field), whereas PATCH updates only the specific fields you send (leaving everything else untouched).
-        bool UpdateEmployeeReplace(int id, Employee updatedEmployee);
+        bool UpdateEmployeeReplace(int id, Employee updateEmp);
 
         bool PatchSalary(int id, int newSalary);
     }

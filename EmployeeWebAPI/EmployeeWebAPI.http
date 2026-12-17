@@ -189,8 +189,7 @@ Authorization: Bearer {{userLogin.response.body.$.token}}
 ### Why $. is required: The parser allows * (entire body), a header name, XPath, or a JSONPath expression. And in JSONPath, $ stands for the root { .... } JSON object, so $.token reads its top-level "token" field as documented in Use .http files in Visual Studio.
 
 
-
-### 5. Action filter check: id <= 0 -> Expect 400 Bad Request
+### 5. [ValidatePositiveId] Custom Action filter check: id <= 0 -> Expect 400 Bad Request
 GET {{host}}/api/dto/-5
 Authorization: Bearer {{userLogin.response.body.$.token}}
 
@@ -255,3 +254,6 @@ GET https://localhost:7071/api/employees
 Authorization: Bearer {{adminLogin.response.body.$.token}}
 
 ###-----------------End of Phase7: DTOs------------------------
+
+
+###----------For Phase8 Async Prog. testing used Phase7 all 12 test cases that absolutely succeeded!---------------
